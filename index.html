@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pro Todo</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+    <style>
+        ul::-webkit-scrollbar {
+            display: none;
+        }
+    </style>
+</head>
+
+<body class="bg-gradient-to-tr from-purple-700 to-purple-600 min-h-screen flex items-center justify-center">
+
+    <div class="w-[400px] bg-[#8c3e8c58] backdrop-blur-lg p-5 rounded-2xl shadow-xl">
+
+        <h1 class="text-3xl text-white font-bold text-center mb-4">
+            Todo List
+        </h1>
+
+        <div class="flex gap-2 mb-4">
+            <input id="input" type="text" placeholder="Write something..."
+                class="w-full p-2 rounded-lg outline-none">
+
+            <button id="addBtn"
+                class="bg-white text-purple-700 px-4 rounded-lg font-bold hover:scale-105 transition">
+                +
+            </button>
+        </div>
+
+        <ul id="list" class="h-[60vh] overflow-y-auto space-y-2"></ul>
+
+    </div>
+
+    <script>
+        const input = document.getElementById("input");
+        const addBtn = document.getElementById("addBtn");
+        const list = document.getElementById("list");
+
+        let tasks = JSON.parse(localStorage.getItem("tasks")) || [];
+
+        function save() {
+            localStorage.setItem("tasks", JSON.stringify(tasks));
+        }
+
+        function render() {
+            list.innerHTML = "";
+
+            tasks.forEach((task, index) => {
+
+                const li = document.createElement("li");
+                li.className = "flex justify-between items-start bg-white text-black p-3 rounded-lg shadow gap-2";
+
+                const text = document.createElement("p");
+                text.className = "w-full break-all min-w-0";
+                text.textContent = task;
+
+                const actions = document.createElement("div");
+                actions.className = "flex gap-3 flex-shrink-0";
+
+                actions.innerHTML = `
+                    <i class="fa-solid fa-pen cursor-pointer text-blue-500"></i>
+                    <i class="fa-solid fa-trash cursor-pointer text-red-500"></i>
+                `;
+
+                actions.children[1].onclick = () => {
+                    tasks.splice(index, 1);
+                    save();
+                    render();
+                };
+
+                actions.children[0].onclick = () => {
+                    input.value = task;
+                    tasks.splice(index, 1);
+                    save();
+                    render();
+                };
+
+                li.appendChild(text);
+                li.appendChild(actions);
+                list.appendChild(li);
+            });
+        }
+
+        function addTask() {
+            if (input.value.trim() === "") return;
+
+            tasks.push(input.value);
+            save();
+            render();
+            input.value = "";
+        }
+
+        addBtn.addEventListener("click", addTask);
+
+        input.addEventListener("keypress", (e) => {
+            if (e.key === "Enter") addTask();
+        });
+
+        render();
+    </script>
+
+</body>
+
+</html>
